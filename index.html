@@ -336,6 +336,14 @@ small{font-size:var(--type-meta)}
 #summaryTitle{width:46px;height:46px;margin:0;background:#38383f;color:#fff}
 #summaryDialog{width:min(520px,92vw);padding:18px;box-shadow:0 20px 60px #0005}
 .summary-preview{display:block;width:100%;margin-top:14px;padding:12px 14px;max-height:42vh;resize:none;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--text);font:600 var(--type-body)/1.65 ui-monospace,Consolas,monospace}
+.summary-errors{display:flex;align-items:center;gap:9px;position:relative;width:fit-content;margin-top:14px;cursor:pointer;font-size:var(--type-label)}
+.summary-errors input{position:absolute;width:34px;height:20px;margin:0;opacity:0}
+.summary-switch{display:block;position:relative;flex:none;width:34px;height:20px;border:1px solid var(--line);border-radius:999px;background:var(--soft);pointer-events:none}
+.summary-switch::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--muted)}
+.summary-errors input:checked+.summary-switch{background:var(--blue);border-color:var(--blue)}
+.summary-errors input:checked+.summary-switch::after{transform:translateX(14px);background:#fff}
+.summary-errors input:focus-visible+.summary-switch{outline:2px solid var(--text);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.summary-switch,.summary-switch::after{transition:background 160ms ease,transform 160ms ease}}
 .summary-footer{justify-content:space-between}
 #summaryHint{margin:12px 0 0;font-size:var(--type-label)}
 #summaryStatus{flex:1}
@@ -460,6 +468,7 @@ small{font-size:var(--type-meta)}
 <dialog id="summaryDialog" aria-label="Выжимка">
 <div class="spread"><span id="summaryTitle" class="summary-heart" aria-hidden="true">♥︎</span><form method="dialog"><button class="quiet" autofocus>Закрыть</button></form></div>
 <p id="summaryHint" class="muted" hidden></p>
+<label class="summary-errors"><input id="summaryErrors" type="checkbox" role="switch"><span class="summary-switch" aria-hidden="true"></span><span>Показывать ошибки</span></label>
 <textarea id="summaryText" class="summary-preview" aria-label="Текст выжимки" readonly rows="2"></textarea>
 <div class="row actions summary-footer"><small id="summaryStatus" role="status"></small><button id="copySummary" class="primary">Скопировать</button></div>
 </dialog>
@@ -1440,10 +1449,15 @@ function createXlsx(suppliers) {
     if (!supplier.batches.some(batch => batch.imeis.length)) continue;
     if (hasSupplier) row++;
     hasSupplier = true;
+    const supplierName = (supplier.customName ?? !/^Поставщик [1-9]\d*$/.test(supplier.name))
+      ? supplier.name.trim() : "";
+    let firstPosition = true;
     for (const batch of supplier.batches) {
       const name = batchName(batch);
       for (const imei of batch.imeis) {
-        rows.push(`<row r="${row}">${stringCell("A" + row, name)}${stringCell("B" + row, batch.model)}${stringCell("C" + row, imei, true)}<c r="D${row}"><v>1</v></c></row>`);
+        const supplierCell = firstPosition && supplierName ? stringCell("E" + row, supplierName) : "";
+        rows.push(`<row r="${row}">${stringCell("A" + row, name)}${stringCell("B" + row, batch.model)}${stringCell("C" + row, imei, true)}<c r="D${row}"><v>1</v></c>${supplierCell}</row>`);
+        firstPosition = false;
         row++;
       }
     }
@@ -1454,7 +1468,7 @@ function createXlsx(suppliers) {
     "xl/workbook.xml": `<workbook xmlns="${main}" xmlns:r="${office}"><sheets><sheet name="Лист1" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     "xl/_rels/workbook.xml.rels": `<Relationships xmlns="${packageRel}"><Relationship Id="rId1" Type="${office}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${office}/styles" Target="styles.xml"/></Relationships>`,
     "xl/styles.xml": `<styleSheet xmlns="${main}"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" quotePrefix="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-    "xl/worksheets/sheet1.xml": `<worksheet xmlns="${main}"><cols><col min="1" max="1" width="42" customWidth="1"/><col min="2" max="3" width="23" customWidth="1"/><col min="4" max="4" width="15" customWidth="1"/></cols><sheetData>${rows.join("")}</sheetData></worksheet>`
+    "xl/worksheets/sheet1.xml": `<worksheet xmlns="${main}"><cols><col min="1" max="1" width="42" customWidth="1"/><col min="2" max="3" width="23" customWidth="1"/><col min="4" max="4" width="15" customWidth="1"/><col min="5" max="5" width="26" customWidth="1"/></cols><sheetData>${rows.join("")}</sheetData></worksheet>`
   };
   return zipWorkbook(Object.entries(files).map(([path, xml]) => [path, declaration + xml]));
 }
@@ -2593,7 +2607,7 @@ function download(blob, name) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
-function formatAdditionSummary(batches) {
+function formatAdditionSummary(batches, showErrors = false) {
   const rows = new Map();
   for (const item of batches) {
     if (!item.imeis.length) continue;
@@ -2603,9 +2617,10 @@ function formatAdditionSummary(batches) {
     const standard = item.model && item.memory && item.color && (!item.importedName || heart);
     const fullLabel = standard ? `${item.model} ${item.memory}` : (item.importedName || item.model);
     const label = fullLabel.replace(/^iPhone\s+/i, "").replace(/(\d)\s*(?:gb|гб)(?=\s|$)/gi, "$1");
-    const key = JSON.stringify([fullLabel, Boolean(item.hasError)]);
+    const hasError = showErrors && Boolean(item.hasError);
+    const key = JSON.stringify([fullLabel, hasError]);
     if (!rows.has(key)) {
-      rows.set(key, { label: withErrorSuffix(item, label), model: item.model, spec, memory: item.memory, colors: new Map() });
+      rows.set(key, { label: hasError ? label + errorSuffix : label, model: item.model, spec, memory: item.memory, colors: new Map() });
     }
     const colors = rows.get(key).colors;
     const marker = standard ? (heart || ` ${color}`) : "";
@@ -2621,13 +2636,17 @@ function formatAdditionSummary(batches) {
     return `${row.label} - ${colors.map(([marker, count]) => `${count}${marker}`).join(" ")}`;
   }).join("\n");
 }
-function showAdditionSummary(batches, pendingCount = 0) {
-  const value = formatAdditionSummary(batches);
+function renderAdditionSummary(batches) {
+  const value = formatAdditionSummary(batches, $("summaryErrors").checked);
   const field = $("summaryText");
   field.value = value;
   field.rows = Math.max(2, Math.min(8, value.split("\n").length));
   $("copySummary").disabled = !value;
   $("summaryStatus").textContent = "";
+}
+function showAdditionSummary(batches, pendingCount = 0) {
+  renderAdditionSummary(batches);
+  $("summaryErrors").onchange = () => renderAdditionSummary(batches);
   $("summaryHint").hidden = !pendingCount;
   $("summaryHint").textContent = pendingCount
     ? `Сканов в незаполненной партии: ${pendingCount}. Заполни конфигурацию, чтобы включить их в выжимку.`
@@ -2974,23 +2993,23 @@ async function readImportedDraft(file) {
   function rowValues(row) {
     const values = ["", "", "", ""];
     for (const cell of xmlElements(row, "c")) {
-      const column = cell.getAttribute("r")?.match(/^([A-D])\d+$/)?.[1];
+      const column = cell.getAttribute("r")?.match(/^([A-E])\d+$/)?.[1];
       if (!column) continue;
       const type = cell.getAttribute("t");
       const value = xmlElements(cell, "v")[0]?.textContent ?? "";
-      values["ABCD".indexOf(column)] = type === "s" ? (shared[Number(value)] ?? "")
+      values["ABCDE".indexOf(column)] = type === "s" ? (shared[Number(value)] ?? "")
         : type === "inlineStr" ? textRuns(cell) : value;
     }
     return values;
   }
-  if (!rows.length || !rowValues(rows[0]).every((value, index) => value.trim() === headers[index])) {
+  if (!rows.length || !rowValues(rows[0]).slice(0, 4).every((value, index) => value.trim() === headers[index])) {
     throw new Error("На первом листе ожидаются колонки «Название», «Категория», «Артикул», «Количество».");
   }
   const suppliers = [];
   const seenImeis = new Set();
   let lastDataRow = 0;
   for (const row of rows.slice(1)) {
-    const [name, model, article, quantity] = rowValues(row);
+    const [name, model, article, quantity, supplierName = ""] = rowValues(row);
     if (![name, model, article, quantity].some(value => value.trim())) continue;
     const number = Number(row.getAttribute("r"));
     const imei = article.trim().replace(/^'/, "");
@@ -3000,7 +3019,15 @@ async function readImportedDraft(file) {
     }
     if (seenImeis.has(imei)) throw new Error(`Строка ${number}: IMEI уже встречался выше.`);
     seenImeis.add(imei);
-    if (!lastDataRow || number > lastDataRow + 1) suppliers.push(newSupplier(suppliers.length + 1));
+    if (!lastDataRow || number > lastDataRow + 1) {
+      const group = newSupplier(suppliers.length + 1);
+      if (supplierName.trim()) {
+        if (!validText(supplierName)) throw new Error(`Строка ${number}: проверь имя поставщика.`);
+        group.name = supplierName.trim();
+        group.customName = true;
+      }
+      suppliers.push(group);
+    }
     lastDataRow = number;
     const group = suppliers.at(-1);
     const hasError = name.endsWith(errorSuffix);
