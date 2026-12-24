@@ -1587,7 +1587,8 @@ const unknownModelOrder = new Intl.Collator("ru", { numeric: true, sensitivity: 
 function compareBatchModels(left, right) {
   const a = modelPosition.get(left.model) ?? catalog.length;
   const b = modelPosition.get(right.model) ?? catalog.length;
-  return a - b || (a === catalog.length ? unknownModelOrder.compare(left.model, right.model) : 0);
+  const modelOrder = a - b || (a === catalog.length ? unknownModelOrder.compare(left.model, right.model) : 0);
+  return modelOrder || (Number(left.memory) || 0) - (Number(right.memory) || 0);
 }
 function sortSupplierBatches(suppliers, editingIndex = -1) {
   suppliers.forEach((group, index) => {
@@ -1623,6 +1624,7 @@ function validate(data) {
   }
   renumberSuppliers(data.draft.suppliers);
   sortSupplierBatches(data.draft.suppliers, data.draft.editIndex === null ? -1 : data.draft.active);
+  for (const entry of data.history) sortSupplierBatches(entry.suppliers);
   return data;
 }
 let state = blankState();
