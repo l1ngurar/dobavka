@@ -27,7 +27,7 @@ input:not([type=checkbox]):focus,select:focus{outline:0;border-color:var(--blue)
 .scan-feedback{display:grid;align-items:center;min-height:20px;margin-top:7px}
 .scan-feedback>*{grid-area:1/1}
 .scan-help{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:var(--type-meta)}
-.scan-help kbd,.error-control kbd{display:inline-block;margin-right:4px;padding:0 4px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font:inherit;font-weight:650;color:var(--text)}
+.scan-help kbd,.error-control kbd,.model-keyboard-label kbd,.config-buffer-control>kbd,.keyboard-shortcuts kbd{display:inline-block;margin-right:4px;padding:0 4px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font:inherit;font-weight:650;color:var(--text)}
 .scan-error{font-size:var(--type-meta);color:var(--red);font-weight:650}
 .scan-feedback:has(.scan-error:not(:empty)) .scan-help{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
@@ -293,7 +293,7 @@ small{font-size:var(--type-meta)}
 .model-label-row .error-flag{display:inline-flex;align-items:center;gap:6px;padding:4px 7px;border:0;background:transparent;color:var(--muted);font-size:var(--type-label);line-height:1.3}
 .error-control{display:inline-flex;align-items:center;font-size:var(--type-label);line-height:1.3}
 .error-control:has(.error-flag:disabled) kbd{opacity:.45}
-.start-preview .error-control kbd{visibility:hidden}
+.start-preview .error-control kbd,.start-preview .model-keyboard-label kbd,.start-preview .config-buffer-control>kbd{visibility:hidden}
 .error-flag::before{content:"";width:10px;height:10px;border:1px solid currentColor;border-radius:50%}
 .error-flag[aria-pressed=true]{color:#805a00}
 @media(prefers-color-scheme:dark){.error-flag[aria-pressed=true]{color:#ffd15c}}
@@ -344,6 +344,21 @@ small{font-size:var(--type-meta)}
 .summary-errors input:checked+.summary-switch::after{transform:translateX(14px);background:#fff}
 .summary-errors input:focus-visible+.summary-switch{outline:2px solid var(--text);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){.summary-switch,.summary-switch::after{transition:background 160ms ease,transform 160ms ease}}
+.model-keyboard-label{display:inline-flex;align-items:center;gap:7px}
+.model-keyboard-label kbd,.config-buffer-control>kbd{color:var(--muted);font-size:var(--type-meta)}
+.config-buffer-control{display:flex;align-items:center;gap:7px;min-width:0}
+.config-buffer-control:has(button:disabled)>kbd{opacity:.45}
+.config-buffer-control .config-buffer{min-width:0}
+.keyboard-help-button{font-size:21px;font-weight:650}
+#keyboardHelp h2,#keyboardMove h2{margin:0}
+.keyboard-shortcuts{width:100%;margin-top:14px;border-collapse:collapse;font-size:var(--type-label)}
+.keyboard-shortcuts th,.keyboard-shortcuts td{padding:7px 0;text-align:left;vertical-align:top}
+.keyboard-shortcuts th{width:42%;padding-right:14px;font-weight:400}
+.keyboard-shortcuts tr+tr{border-top:1px solid var(--line)}
+.keyboard-list-help{font-size:var(--type-label);line-height:1.55;margin-bottom:0}
+.keyboard-move-targets{display:grid;gap:8px;margin-top:16px}
+.keyboard-move-targets button{text-align:left;overflow-wrap:anywhere}
+.scan-item:has(:focus-visible),.batch-line:has(:focus-visible),.supplier-line:has(:focus-visible){outline:1px solid var(--muted);outline-offset:-1px}
 .summary-footer{justify-content:space-between}
 #summaryHint{margin:12px 0 0;font-size:var(--type-label)}
 #summaryStatus{flex:1}
@@ -407,7 +422,7 @@ small{font-size:var(--type-meta)}
 <small>Копия включает историю, текущий черновик, имена поставщиков и IMEI.</small>
 </div>
 <input id="backupFile" type="file" accept=".json,application/json" hidden>
-</div><button id="clearDraft" class="nav-icon nav-tool" aria-label="Очистить добавку" title="Очистить добавку" inert><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/></svg></button></div><button id="installApp" class="nav-icon" type="button" aria-label="Установить Добавку" title="Установить Добавку" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5m0-15v7m-3-3 3 3 3-3"/></svg></button><button id="openSearch" class="nav-icon" aria-label="Поиск" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button><button id="historyTab" class="nav-icon" aria-label="История" title="История"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></button></nav>
+</div><button id="clearDraft" class="nav-icon nav-tool" aria-label="Очистить добавку" title="Очистить добавку" inert><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/></svg></button></div><button id="installApp" class="nav-icon" type="button" aria-label="Установить Добавку" title="Установить Добавку" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5m0-15v7m-3-3 3 3 3-3"/></svg></button><button id="keyboardHelpButton" class="nav-icon keyboard-help-button" type="button" aria-label="Горячие клавиши" title="Горячие клавиши (?)">?</button><button id="openSearch" class="nav-icon" aria-label="Поиск" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button><button id="historyTab" class="nav-icon" aria-label="История" title="История"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></button></nav>
 </header>
 <section id="workspace" class="layout" hidden>
 <div>
@@ -416,13 +431,13 @@ small{font-size:var(--type-meta)}
 <div id="workLeft">
 <div class="spread"><h2 id="batchHeading">Текущая партия</h2><button id="clearParty" class="quiet danger">Очистить партию</button></div>
 <div class="setup">
-<div class="field wide model-field"><div class="model-label-row"><label class="label" for="model">Название трубки</label><span class="error-control"><kbd aria-hidden="true">Ctrl+E</kbd><button id="markError" class="error-flag" type="button" aria-keyshortcuts="Control+E" title="Ctrl+E" aria-pressed="false">Ошибка</button></span></div><span class="model-entry"><input id="model" role="combobox" aria-autocomplete="both" aria-controls="modelOptions" aria-expanded="false" autocomplete="off" placeholder="Начни вводить модель, например 16 Pro"><span id="memoryGhost" class="memory-ghost" aria-hidden="true"><span id="memoryGhostText"></span></span><button type="button" id="clearModel" class="clear-model" aria-label="Очистить название трубки" title="Очистить название трубки"></button></span><div class="model-options-popup" id="modelOptionsPanel" hidden inert><div class="model-options-inner"><div class="model-options-tabs" aria-label="Часть названия"><button type="button" class="model-part-tab" data-model-part="model" aria-pressed="true">Модель</button><button type="button" class="model-part-tab" data-model-part="memory" aria-pressed="false">Память</button><button type="button" class="model-part-tab" data-model-part="color" aria-pressed="false">Цвет</button><button type="button" class="model-options-close" id="closeModelOptions" aria-label="Свернуть подсказки">⌃</button></div><div class="model-options-list"><ul class="options" id="modelOptions" role="listbox"></ul><div class="model-options-thumb" id="modelOptionsThumb" aria-hidden="true" hidden></div></div></div></div></div>
-<div id="configBufferSlot" class="wide config-buffer-slot" inert><div class="config-buffer-inner"><button id="configBuffer" class="quiet config-buffer"></button></div></div>
+<div class="field wide model-field"><div class="model-label-row"><label class="label model-keyboard-label" for="model">Название трубки <kbd aria-hidden="true">F3</kbd></label><span class="error-control"><kbd aria-hidden="true">Ctrl+E</kbd><button id="markError" class="error-flag" type="button" aria-keyshortcuts="Control+E" title="Ctrl+E" aria-pressed="false">Ошибка</button></span></div><span class="model-entry"><input id="model" aria-keyshortcuts="F3 Alt+1 Alt+2 Alt+3" role="combobox" aria-autocomplete="both" aria-controls="modelOptions" aria-expanded="false" autocomplete="off" placeholder="Начни вводить модель, например 16 Pro"><span id="memoryGhost" class="memory-ghost" aria-hidden="true"><span id="memoryGhostText"></span></span><button type="button" id="clearModel" class="clear-model" aria-label="Очистить название трубки" title="Очистить название трубки"></button></span><div class="model-options-popup" id="modelOptionsPanel" hidden inert><div class="model-options-inner"><div class="model-options-tabs" aria-label="Часть названия"><button type="button" class="model-part-tab" data-model-part="model" title="Alt+1" aria-keyshortcuts="Alt+1" aria-pressed="true">Модель</button><button type="button" class="model-part-tab" data-model-part="memory" title="Alt+2" aria-keyshortcuts="Alt+2" aria-pressed="false">Память</button><button type="button" class="model-part-tab" data-model-part="color" title="Alt+3" aria-keyshortcuts="Alt+3" aria-pressed="false">Цвет</button><button type="button" class="model-options-close" id="closeModelOptions" aria-label="Свернуть подсказки">⌃</button></div><div class="model-options-list"><ul class="options" id="modelOptions" role="listbox"></ul><div class="model-options-thumb" id="modelOptionsThumb" aria-hidden="true" hidden></div></div></div></div></div>
+<div id="configBufferSlot" class="wide config-buffer-slot" inert><div class="config-buffer-inner"><span class="config-buffer-control"><kbd aria-hidden="true">F4</kbd><button id="configBuffer" class="quiet config-buffer" title="Из буфера (F4)" aria-keyshortcuts="F4"></button></span></div></div>
 </div>
 <section class="scan-station" aria-label="Сканирование и сканы партии">
 <div class="scan">
 <label for="scan">Сканирование IMEI</label>
-<form id="scanForm"><div class="scan-entry"><input id="scan" autocomplete="off" inputmode="numeric" placeholder="Сканируй или введи 15 цифр" aria-describedby="scanHelp scanNotice"><button id="clearScanInput" type="button" class="clear-scan" aria-label="Очистить поле IMEI" title="Очистить поле IMEI"></button></div><button type="submit" class="primary">Добавить</button></form>
+<form id="scanForm"><div class="scan-entry"><input id="scan" aria-keyshortcuts="F2" autocomplete="off" inputmode="numeric" placeholder="Сканируй или введи 15 цифр" aria-describedby="scanHelp scanNotice"><button id="clearScanInput" type="button" class="clear-scan" aria-label="Очистить поле IMEI" title="Очистить поле IMEI"></button></div><button type="submit" class="primary">Добавить</button></form>
 <div class="scan-feedback">
 <small id="scanHelp" class="scan-help"><span><kbd>Enter</kbd> добавить</span><span><kbd>F2</kbd> вернуть фокус</span></small>
 <div id="scanNotice" class="scan-error" role="status"></div>
@@ -434,7 +449,7 @@ small{font-size:var(--type-meta)}
 <div class="row scan-tools"><button class="quiet" id="jumpToLastScan" data-scan-jump aria-controls="scans">К последнему <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="quiet" id="undo">Убрать последний</button><button class="quiet danger" id="clearScans">Очистить сканы</button></div>
 </div>
 </section>
-<div class="row actions batch-footer"><button id="closeBatch" class="primary">Готово</button><button id="cancelBatchEdit" class="quiet" hidden>Отменить правку</button><span class="badge" id="batchCount"></span></div>
+<div class="row actions batch-footer"><button id="closeBatch" class="primary" title="Готово (Ctrl+Enter)" aria-keyshortcuts="Control+Enter">Готово</button><button id="cancelBatchEdit" class="quiet" hidden>Отменить правку</button><span class="badge" id="batchCount"></span></div>
 </div>
 </section>
 <div id="scanToastSlot"></div>
@@ -471,6 +486,16 @@ small{font-size:var(--type-meta)}
 <label class="summary-errors"><input id="summaryErrors" type="checkbox" role="switch"><span class="summary-switch" aria-hidden="true"></span><span>Показывать ошибки</span></label>
 <textarea id="summaryText" class="summary-preview" aria-label="Текст выжимки" readonly rows="2"></textarea>
 <div class="row actions summary-footer"><small id="summaryStatus" role="status"></small><button id="copySummary" class="primary">Скопировать</button></div>
+</dialog>
+<dialog id="keyboardHelp" aria-labelledby="keyboardHelpTitle">
+<div class="spread"><h2 id="keyboardHelpTitle">Горячие клавиши</h2><form method="dialog"><button class="quiet" autofocus>Закрыть</button></form></div>
+<table class="keyboard-shortcuts"><tbody id="keyboardShortcutRows"></tbody></table>
+<p class="muted keyboard-list-help">В названии ↑/↓ выбирают вариант, Tab принимает его и ведёт к следующей части, Shift+Tab возвращает назад. Esc закрывает подсказки.</p>
+<p class="muted keyboard-list-help">В списках ↑/↓ и Home/End перемещают фокус. Enter открывает строку, пробел выделяет партию или поставщика, Delete удаляет с подтверждением. Tab ведёт по кнопкам выбранной строки.</p>
+</dialog>
+<dialog id="keyboardMove" aria-labelledby="keyboardMoveTitle">
+<div class="spread"><h2 id="keyboardMoveTitle">Перенести партии</h2><form method="dialog"><button class="quiet" autofocus>Закрыть</button></form></div>
+<div id="keyboardMoveTargets" class="keyboard-move-targets"></div>
 </dialog>
 <dialog id="searchDialog" aria-labelledby="searchTitle">
 <div class="spread"><h2 id="searchTitle">Поиск</h2><button id="closeSearch" class="quiet">Закрыть</button></div>
@@ -1562,7 +1587,8 @@ const unknownModelOrder = new Intl.Collator("ru", { numeric: true, sensitivity: 
 function compareBatchModels(left, right) {
   const a = modelPosition.get(left.model) ?? catalog.length;
   const b = modelPosition.get(right.model) ?? catalog.length;
-  return a - b || (a === catalog.length ? unknownModelOrder.compare(left.model, right.model) : 0);
+  const modelOrder = a - b || (a === catalog.length ? unknownModelOrder.compare(left.model, right.model) : 0);
+  return modelOrder || (Number(left.memory) || 0) - (Number(right.memory) || 0);
 }
 function sortSupplierBatches(suppliers, editingIndex = -1) {
   suppliers.forEach((group, index) => {
@@ -1598,6 +1624,7 @@ function validate(data) {
   }
   renumberSuppliers(data.draft.suppliers);
   sortSupplierBatches(data.draft.suppliers, data.draft.editIndex === null ? -1 : data.draft.active);
+  for (const entry of data.history) sortSupplierBatches(entry.suppliers);
   return data;
 }
 let state = blankState();
@@ -1726,11 +1753,12 @@ function renderSetup() {
 
 }
 function renderScanRow(line, index) {
+  line.dataset.scanIndex = index;
   const imei = batch().imeis[index];
   const remove = button("", () => removeScan(index), "quiet remove-scan");
   remove.title = "Убрать IMEI";
   remove.setAttribute("aria-label", `Убрать IMEI ${imei}`);
-  const edit = button(imei, () => openImeiEditor(line, index), "mono scan-code");
+  const edit = button(imei, event => openImeiEditor(line, index, event.detail === 0), "mono scan-code");
   edit.title = "Редактировать IMEI";
   line.replaceChildren(edit, remove);
 }
@@ -1746,6 +1774,7 @@ function renderScans() {
   const previousScroll = scans.scrollTop;
   scans.replaceChildren(...(rows.length ? rows : [el("li", "Здесь появятся принятые IMEI.", "muted scan-empty")]));
   scans.scrollTop = previousScroll;
+  syncKeyboardList("scans");
   $("batchCount").textContent = `Трубок: ${current.imeis.length}`;
   $("jumpToLastScan").disabled = $("undo").disabled = $("clearScans").disabled = !current.imeis.length;
   const editing = draft().editIndex !== null;
@@ -1852,6 +1881,8 @@ const selectedBatches = new Set();
 let draggedBatches = [];
 const renderedBatchRows = new Map();
 const renderedSupplierHeaders = new Map();
+const keyboardSupplierKeys = new WeakMap();
+const keyboardListCursors = { scans: { index: 0 }, suppliers: { index: 0, key: null } };
 function finishBatchDrag() {
   draggedBatches = [];
   $("suppliers").querySelectorAll(".drop-target").forEach(node => node.classList.remove("drop-target"));
@@ -2231,6 +2262,7 @@ function renderSuppliers() {
         moveBatches(group);
       });
     }
+    keyboardSupplierKeys.set(header.querySelector(".supplier-name"), group);
     renderedSupplierHeaders.set(group, header);
     lines.push(header);
 
@@ -2292,6 +2324,7 @@ function renderSuppliers() {
         actions.append(iconAction("Править", "edit", () => editSavedBatch(group, item)),
           iconAction("Удалить партию", "remove", () => deleteSavedBatch(group, item, line), "danger"));
         line.append(actions);
+        keyboardSupplierKeys.set(name, item);
         renderedBatchRows.set(item, line);
       }
       lines.push(line);
@@ -2314,7 +2347,8 @@ function renderSuppliers() {
   };
   if (canMove && !emptyTail) lines.push(dividerSlot(addAtEnd, true));
   const handle = button("+ Поставщик", addAtEnd, "quiet divider-handle");
-  handle.title = "Перетащи для вставки между партиями или нажми, чтобы добавить в конец";
+  handle.setAttribute("aria-keyshortcuts", "Control+Shift+Enter");
+  handle.title = "Добавить поставщика · Ctrl+Shift+Enter";
   handle.draggable = canMove && dividerSlots.length > 0;
   handle.disabled = !handle.draggable && (!canMove || (emptyTail && current.active === last));
   if (!handle.draggable) handle.title = emptyTail ? "В конце уже есть пустой поставщик" : "Добавить поставщика в конец";
@@ -2344,6 +2378,7 @@ function renderSuppliers() {
   footer.append(handle, cancelPanel);
   lines.push(footer);
   $("suppliers").replaceChildren(...lines);
+  syncKeyboardList("suppliers");
   updateBatchSelection();
 }
 function render() {
@@ -2544,7 +2579,7 @@ function animateAcceptedImei(imei, from) {
     reveal.cancel();
   });
 }
-function openImeiEditor(line, index) {
+function openImeiEditor(line, index, returnToList = false) {
   document.querySelector(".imei-flight")?.remove();
   const previousForm = $("scans").querySelector(".scan-item > .imei-edit");
   if (previousForm) {
@@ -2564,7 +2599,8 @@ function openImeiEditor(line, index) {
   error.setAttribute("role", "status");
   const cancel = () => {
     changeImeiRow(line, () => renderScanRow(line, index));
-    focusScan();
+    if (returnToList) line.querySelector(".scan-code").focus({ preventScroll: true });
+    else focusScan();
   };
   const submit = el("button", "Сохранить", "primary");
   submit.type = "submit";
@@ -3222,7 +3258,7 @@ function openSearch() {
 }
 $("openSearch").onclick = openSearch;
 $("closeSearch").onclick = () => closeAnimatedDialog($("searchDialog"));
-for (const id of ["summaryDialog", "searchDialog", "appConfirm"]) {
+for (const id of ["summaryDialog", "searchDialog", "appConfirm", "keyboardHelp", "keyboardMove"]) {
   const dialog = $(id);
   dialog.addEventListener("cancel", event => {
     event.preventDefault();
@@ -3812,7 +3848,7 @@ modelInput.addEventListener("blur", () => {
   $("markError").disabled = !batch().model;
 });
 modelInput.addEventListener("keydown", event => {
-  if (modelInput.readOnly || event.isComposing) return;
+  if (modelInput.readOnly || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
   cancelPendingModelChoice();
   if (event.key === "Tab" && !event.ctrlKey && !event.altKey && !event.metaKey) {
     if (event.shiftKey) {
@@ -4128,27 +4164,253 @@ $("backupFile").onchange = async event => {
     updateResumeButton();
   } catch (error) { notify(error.message, true, actionRect($("backupMenuButton"))); }
 };
+function keyboardControlAvailable(control) {
+  return Boolean(control && !control.disabled && !control.closest("[hidden], [inert]")
+    && control.getClientRects().length);
+}
+function keyboardListControls(id) {
+  const selector = id === "scans" ? ".scan-code, .imei-edit input" : ".supplier-name, .batch-preview-button, .divider-handle";
+  return Array.from($(id).querySelectorAll(selector)).filter(keyboardControlAvailable);
+}
+function keyboardListRow(control) {
+  return control?.closest(".scan-item, .supplier-line, .batch-line, .divider-footer");
+}
+function syncKeyboardList(id) {
+  const controls = keyboardListControls(id);
+  const cursor = keyboardListCursors[id];
+  const remembered = id === "suppliers" && cursor.key
+    ? controls.findIndex(control => keyboardSupplierKeys.get(control) === cursor.key) : -1;
+  cursor.index = remembered >= 0 ? remembered : Math.max(0, Math.min(cursor.index, controls.length - 1));
+  controls.forEach((control, index) => {
+    for (const action of keyboardListRow(control).querySelectorAll("button, input")) {
+      action.tabIndex = index === cursor.index && !action.disabled ? 0 : -1;
+    }
+  });
+  return controls;
+}
+function focusKeyboardList(id, index = keyboardListCursors[id].index) {
+  const controls = keyboardListControls(id);
+  const control = controls[Math.max(0, Math.min(index, controls.length - 1))];
+  if (!control) return false;
+  control.focus({ preventScroll: true });
+  keyboardListRow(control).scrollIntoView({ block: "nearest", inline: "nearest" });
+  return true;
+}
+function settleKeyboardModel() {
+  if (document.activeElement !== modelInput || modelInput.value === modelDisplay(batch())) return;
+  if (saveRemovedModelParts(modelInput.value)) {
+    hideOptions();
+    save();
+    renderSetup();
+    renderSuppliers();
+    return;
+  }
+  const completion = !editedPart && memoryGhost.classList.contains("visible") ? modelCompletion() : null;
+  if (completion) applyModel(completion.spec, completion.memory, completion.color, completion.hasError);
+  else if (modelOptionsPanel.classList.contains("is-open") && matches[optionIndex]) selectOption(optionIndex);
+}
+function focusKeyboardModel(part = "model") {
+  settleKeyboardModel();
+  if (focusModelPart(part)) return;
+  modelInput.focus({ preventScroll: true });
+  if (part !== "model") {
+    notify("Сначала выбери модель.", true, actionRect(modelInput));
+    return;
+  }
+  showOptions(modelInput.value, true);
+}
+function cycleKeyboardArea(backward) {
+  const target = document.activeElement;
+  const area = target.closest(".setup") ? "model"
+    : target.closest(".scan-results") ? "scans"
+    : target.closest("#workRight") ? "suppliers"
+    : target.closest(".scan") || target.closest(".batch-footer") ? "scan" : null;
+  settleKeyboardModel();
+  const areas = ["model", "scan"];
+  if (keyboardListControls("scans").length) areas.push("scans");
+  if (keyboardListControls("suppliers").length) areas.push("suppliers");
+  const index = areas.indexOf(area);
+  const next = index < 0 ? (backward ? areas.length - 1 : 0)
+    : (index + (backward ? -1 : 1) + areas.length) % areas.length;
+  const destination = areas[next];
+  if (destination === "model") focusKeyboardModel();
+  else if (destination === "scan") focusScan();
+  else focusKeyboardList(destination);
+}
+async function deleteKeyboardListItem(id, row) {
+  if (id === "scans") {
+    const imei = batch().imeis[Number(row.dataset.scanIndex)];
+    if (!imei || !await askAction("Убрать IMEI?", imei, "Убрать IMEI", { danger: true })) return;
+    const index = batch().imeis.indexOf(imei);
+    if (index >= 0) removeScan(index);
+  } else {
+    const control = row.querySelector(".batch-preview-button, .supplier-name");
+    const key = keyboardSupplierKeys.get(control);
+    const group = draft().suppliers.find(group => group.batches.includes(key));
+    if (group && selectedBatches.has(key)) await deleteSelectedBatches();
+    else if (group) await deleteSavedBatch(group, key, row);
+    else if (row.querySelector(".supplier-check:is(:checked, :indeterminate)")) await deleteSelectedBatches();
+  }
+  if (!focusKeyboardList(id)) focusScan();
+}
+function handleKeyboardList(event) {
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey
+      || document.querySelector("dialog[open]")
+      || event.target.matches("input:not([type=checkbox]), textarea, select, [contenteditable=true]")) return;
+  const id = event.currentTarget.id;
+  const row = keyboardListRow(event.target);
+  if (!row) return;
+  const controls = keyboardListControls(id);
+  const index = controls.findIndex(control => keyboardListRow(control) === row);
+  if (index < 0) return;
+  const movement = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: controls.length - 1 };
+  if (Object.hasOwn(movement, event.key)) {
+    event.preventDefault();
+    focusKeyboardList(id, movement[event.key]);
+    return;
+  }
+  if (event.key === " " && event.target.matches(".batch-preview-button, .supplier-name")) {
+    event.preventDefault();
+    const check = row.querySelector(".batch-select");
+    if (check && !check.disabled && !event.repeat) check.click();
+  }
+  if (event.key === "Delete") {
+    event.preventDefault();
+    if (!event.repeat) void deleteKeyboardListItem(id, row);
+  }
+}
+for (const id of ["scans", "suppliers"]) {
+  const list = $(id);
+  list.addEventListener("keydown", handleKeyboardList);
+  list.addEventListener("focusin", event => {
+    const row = keyboardListRow(event.target);
+    const controls = keyboardListControls(id);
+    const index = controls.findIndex(control => keyboardListRow(control) === row);
+    if (index < 0) return;
+    const cursor = keyboardListCursors[id];
+    cursor.index = index;
+    if (id === "suppliers") cursor.key = keyboardSupplierKeys.get(controls[index]) ?? null;
+    syncKeyboardList(id);
+  });
+}
+function keyboardBatchAtFocus() {
+  const row = document.activeElement.closest("#suppliers .batch-line");
+  const item = keyboardSupplierKeys.get(row?.querySelector(".batch-preview-button"));
+  const group = draft().suppliers.find(group => group.batches.includes(item));
+  return group ? { group, item } : null;
+}
+function showKeyboardMove() {
+  if (draft().editIndex !== null) return;
+  const focused = keyboardBatchAtFocus();
+  const items = selectedBatches.size ? Array.from(selectedBatches) : focused ? [focused.item] : [];
+  const destinations = draft().suppliers.filter(group => items.some(item => !group.batches.includes(item)));
+  if (!items.length || !destinations.length) {
+    notify(items.length ? "Добавь другого поставщика для переноса." : "Выдели партии пробелом или поставь фокус на партию.", true);
+    return;
+  }
+  const list = $("keyboardMoveTargets");
+  list.replaceChildren(...destinations.map(group => button(group.name, () => {
+    closeAnimatedDialog($("keyboardMove"), async () => {
+      draggedBatches = items;
+      await moveBatches(group);
+      const control = renderedSupplierHeaders.get(group)?.querySelector(".supplier-name");
+      control?.focus({ preventScroll: true });
+      control?.scrollIntoView({ block: "nearest" });
+    });
+  }, "quiet")));
+  showAnimatedDialog($("keyboardMove"));
+  list.firstElementChild.focus();
+}
+$("keyboardMoveTargets").addEventListener("keydown", event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  const controls = Array.from(event.currentTarget.children);
+  const index = controls.indexOf(event.target);
+  if (index < 0) return;
+  const movement = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: controls.length - 1 };
+  if (!Object.hasOwn(movement, event.key)) return;
+  event.preventDefault();
+  controls[Math.max(0, Math.min(movement[event.key], controls.length - 1))]?.focus();
+});
+function addKeyboardSupplier() {
+  if (draft().editIndex !== null || document.activeElement.closest(".imei-edit, .supplier-edit, #draftNameInput")) return;
+  settleKeyboardModel();
+  const focused = keyboardBatchAtFocus();
+  if (focused) {
+    const { group, item } = focused;
+    const after = group.batches.indexOf(item) < group.batches.length - 1 ? item : null;
+    void insertSupplier(draft().suppliers.indexOf(group), after);
+    return;
+  }
+  const handle = $("suppliers").querySelector(".divider-handle");
+  if (keyboardControlAvailable(handle)) handle.click();
+}
+const workspaceShortcuts = [
+  { key: "F2", label: "F2", text: "Сканирование IMEI", run: () => { settleKeyboardModel(); focusScan(); } },
+  { key: "F3", label: "F3", text: "Редактировать модель", run: () => focusKeyboardModel() },
+  { key: "Alt+Digit1", label: "Alt+1", text: "Модель", run: () => focusKeyboardModel("model") },
+  { key: "Alt+Digit2", label: "Alt+2", text: "Память", run: () => focusKeyboardModel("memory") },
+  { key: "Alt+Digit3", label: "Alt+3", text: "Цвет", run: () => focusKeyboardModel("color") },
+  { key: "F4", label: "F4", text: "Из буфера → сканер", run: () => {
+    if ($("configBuffer").disabled) return;
+    settleKeyboardModel();
+    focusScan();
+    $("configBuffer").click();
+  } },
+  { key: "F6", label: "F6", text: "Следующая рабочая область", run: () => cycleKeyboardArea(false) },
+  { key: "Shift+F6", label: "Shift+F6", text: "Предыдущая рабочая область", run: () => cycleKeyboardArea(true) },
+  { key: "Control+Enter", label: "Ctrl+Enter", text: "Готово / сохранить правку партии", run: () => {
+    const form = document.activeElement.closest(".imei-edit");
+    if (form) { form.requestSubmit(); return; }
+    if (document.activeElement.matches(".supplier-edit, #draftNameInput")) return;
+    settleKeyboardModel();
+    if (!$("closeBatch").disabled) $("closeBatch").click();
+  } },
+  { key: "Control+Shift+Enter", label: "Ctrl+Shift+Enter", text: "Новый поставщик после строки партии, вне списка — в конец", run: addKeyboardSupplier },
+  { key: "Control+KeyM", label: "Ctrl+M", text: "Перенести выбранные партии", run: showKeyboardMove },
+  { key: "Control+KeyE", label: "Ctrl+E", text: "Переключить «Ошибка»", run: () => { if (!$("markError").disabled) $("markError").click(); } }
+];
+function showKeyboardHelp() {
+  const rows = [...workspaceShortcuts,
+    { label: "Ctrl+K", text: "Поиск" }, { label: "?", text: "Открыть эту памятку вне текстового поля" }];
+  $("keyboardShortcutRows").replaceChildren(...rows.map(shortcut => {
+    const row = el("tr");
+    const key = el("th");
+    key.scope = "row";
+    key.append(el("kbd", shortcut.label));
+    row.append(key, el("td", shortcut.text));
+    return row;
+  }));
+  showAnimatedDialog($("keyboardHelp"));
+}
+$("keyboardHelpButton").onclick = showKeyboardHelp;
+function keyboardShortcutKey(event) {
+  return [event.ctrlKey && "Control", event.altKey && "Alt", event.metaKey && "Meta",
+    event.shiftKey && "Shift", event.code === "NumpadEnter" ? "Enter" : event.code || event.key].filter(Boolean).join("+");
+}
 document.addEventListener("keydown", event => {
-  if (event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey && event.code === "KeyE"
-      && !$("workspace").hidden && !$("workLeft").hidden && !document.querySelector("dialog[open]")
-      && !$("markError").disabled) {
-    event.preventDefault();
-    if (!event.repeat) $("markError").click();
-    return;
-  }
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-    event.preventDefault();
-    openSearch();
-    return;
-  }
+  if (event.defaultPrevented || event.isComposing) return;
   if (event.key === "Escape" && draggingDivider) {
     finishDividerDrag();
     return;
   }
-  if (event.key === "F2" && !$("searchDialog").open && !$("workspace").hidden && !$("workLeft").hidden) {
+  if (document.querySelector("dialog[open]")) return;
+  const key = keyboardShortcutKey(event);
+  if (key === "Control+KeyK" || key === "Meta+KeyK") {
     event.preventDefault();
-    focusScan();
+    if (!event.repeat) openSearch();
+    return;
   }
+  if (event.key === "?" && !event.ctrlKey && !event.altKey && !event.metaKey
+      && !event.target.matches("input, textarea, select, [contenteditable=true]")) {
+    event.preventDefault();
+    if (!event.repeat) showKeyboardHelp();
+    return;
+  }
+  if ($("workspace").hidden || $("workLeft").hidden || $("workLeft").inert) return;
+  const shortcut = workspaceShortcuts.find(shortcut => shortcut.key === key);
+  if (!shortcut) return;
+  event.preventDefault();
+  if (!event.repeat) shortcut.run();
 });
 window.addEventListener("storage", event => {
   if ((event.key === storageKey || event.key === null) && event.newValue !== event.oldValue) {
