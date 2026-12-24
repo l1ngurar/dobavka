@@ -349,7 +349,6 @@ small{font-size:var(--type-meta)}
 .config-buffer-control{display:flex;align-items:center;gap:7px;min-width:0}
 .config-buffer-control:has(button:disabled)>kbd{opacity:.45}
 .config-buffer-control .config-buffer{min-width:0}
-.keyboard-help-button{font-size:21px;font-weight:650}
 #keyboardHelp h2,#keyboardMove h2{margin:0}
 .keyboard-shortcuts{width:100%;margin-top:14px;border-collapse:collapse;font-size:var(--type-label)}
 .keyboard-shortcuts th,.keyboard-shortcuts td{padding:7px 0;text-align:left;vertical-align:top}
@@ -422,7 +421,7 @@ small{font-size:var(--type-meta)}
 <small>Копия включает историю, текущий черновик, имена поставщиков и IMEI.</small>
 </div>
 <input id="backupFile" type="file" accept=".json,application/json" hidden>
-</div><button id="clearDraft" class="nav-icon nav-tool" aria-label="Очистить добавку" title="Очистить добавку" inert><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/></svg></button></div><button id="installApp" class="nav-icon" type="button" aria-label="Установить Добавку" title="Установить Добавку" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5m0-15v7m-3-3 3 3 3-3"/></svg></button><button id="keyboardHelpButton" class="nav-icon keyboard-help-button" type="button" aria-label="Горячие клавиши" title="Горячие клавиши (?)">?</button><button id="openSearch" class="nav-icon" aria-label="Поиск" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button><button id="historyTab" class="nav-icon" aria-label="История" title="История"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></button></nav>
+</div><button id="clearDraft" class="nav-icon nav-tool" aria-label="Очистить добавку" title="Очистить добавку" inert><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/></svg></button></div><button id="installApp" class="nav-icon" type="button" aria-label="Установить Добавку" title="Установить Добавку" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5m0-15v7m-3-3 3 3 3-3"/></svg></button><button id="keyboardHelpButton" class="nav-icon" type="button" aria-label="Горячие клавиши" title="Горячие клавиши (F1)" aria-keyshortcuts="F1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></svg></button><button id="openSearch" class="nav-icon" aria-label="Поиск" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button><button id="historyTab" class="nav-icon" aria-label="История" title="История"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></button></nav>
 </header>
 <section id="workspace" class="layout" hidden>
 <div>
@@ -4371,7 +4370,7 @@ const workspaceShortcuts = [
 ];
 function showKeyboardHelp() {
   const rows = [...workspaceShortcuts,
-    { label: "Ctrl+K", text: "Поиск" }, { label: "?", text: "Открыть эту памятку вне текстового поля" }];
+    { label: "Ctrl+K", text: "Поиск" }, { label: "F1", text: "Открыть эту памятку" }];
   $("keyboardShortcutRows").replaceChildren(...rows.map(shortcut => {
     const row = el("tr");
     const key = el("th");
@@ -4393,17 +4392,16 @@ document.addEventListener("keydown", event => {
     finishDividerDrag();
     return;
   }
-  if (document.querySelector("dialog[open]")) return;
   const key = keyboardShortcutKey(event);
+  if (key === "F1") {
+    event.preventDefault();
+    if (!event.repeat && !$("keyboardHelp").open) showKeyboardHelp();
+    return;
+  }
+  if (document.querySelector("dialog[open]")) return;
   if (key === "Control+KeyK" || key === "Meta+KeyK") {
     event.preventDefault();
     if (!event.repeat) openSearch();
-    return;
-  }
-  if (event.key === "?" && !event.ctrlKey && !event.altKey && !event.metaKey
-      && !event.target.matches("input, textarea, select, [contenteditable=true]")) {
-    event.preventDefault();
-    if (!event.repeat) showKeyboardHelp();
     return;
   }
   if ($("workspace").hidden || $("workLeft").hidden || $("workLeft").inert) return;
